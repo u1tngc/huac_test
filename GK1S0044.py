@@ -1,6 +1,6 @@
 #PGM-ID:GK1S0044
 #PGM-NAME:GK入所時期シミュレーション
-#最終更新日:2026/09/15
+#最終更新日:2026/12/02
 
 from datetime import datetime
 from datetime import timedelta
@@ -11,6 +11,7 @@ from dateutil.relativedelta import relativedelta
 import GK0S0B1D
 import GK0S0B2D
 import GK0S0B3D
+import GK0S041D
 
 #ソロ要件の発数
 SOLO_YOKEN = 28
@@ -45,17 +46,52 @@ def nyusho_sim(sim_array):
               1=試算不可（要件到達済み／ソロ状況未登録／合宿日程不足）
               2=ソロ発数０のため次の合宿で１発出た想定として試算
        ＥＣＷ（昇順）＞ソロ発数（降順）＞学籍番号（昇順）で並べて返す"""
-    ret_array = []
+    ret_array1 = []
+    ret_array2 = []
     if not sim_array:
-        return ret_array
+        return ret_array1, ret_array2
     ymd = get_shoriYmd()
     #合宿日程は全学生で共用するため、ループの外で1回だけ取得する
     gasshuku_list = get_gasshukuList()
     for ix1 in range(len(sim_array)):
         gakuseiID = sim_array[ix1][0]
         shisanKbn = str(sim_array[ix1][1])
-        ret_array.append(sim_gakusei(gakuseiID, shisanKbn, ymd, gasshuku_list))
-    ret_array.sort(key=get_sortKey)
+        ret_array1.append(sim_gakusei(gakuseiID, shisanKbn, ymd, gasshuku_list))
+    ret_array1.sort(key=get_sortKey)
+    #画面用の13列（年月はyyyy/mm）へ編集した行でチェックする。並び順はret_array1と同じ
+    edit_array = edit_simResult(ret_array1)
+    for ix1 in range(len(ret_array1)):
+        ret_array2.append(check_checkJokyo(ret_array1[ix1][1], edit_array[ix1]))
+    return ret_array1, ret_array2
+
+
+def check_checkJokyo(id,temp_array):
+    ret_array = [0] * 13
+    checkNum = 0
+    checkJokyo = GK0S041D.get_chk_info(id)
+    now_month = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y%m")
+    chukanKanryo = 0
+    for ix1 in range(4):
+        if checkJokyo[ix1]:
+            chukanKanryo = chukanKanryo + 1
+    for ix1 in range(7, 13):
+        if ix1 <= 10:
+            if ix1 - 7 < chukanKanryo:
+                continue
+        else:
+            if checkJokyo[ix1 - 7]:
+                continue
+        #試算不可などで予定が空の場合は対象外
+        plan = temp_array[ix1]
+        if not plan:
+            continue
+        plan_month = str(plan).replace("/", "")
+        if plan_month < now_month:
+            ret_array[ix1] = 2
+            checkNum = checkNum + 1
+        elif plan_month == now_month:
+            ret_array[ix1] = 1
+            checkNum = checkNum + 1
     return ret_array
 
 

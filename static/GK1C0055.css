@@ -207,6 +207,19 @@ footer {
     /* 学生ＣＨＫ・教官ＣＨＫ */
 }
 
+/* ＣＨＫ遅延状況（中間・学生・教官）の文字色 */
+.result-table td.chk-now,
+.chk-now {
+    color: #e67e00;
+    /* 予定月が今月（オレンジ） */
+}
+
+.result-table td.chk-late,
+.chk-late {
+    color: #d00000;
+    /* 予定月を過ぎて未完了（赤） */
+}
+
 /* ＥＣＷのＣＤ値補記 */
 .ecw-note {
     margin-top: 12px;

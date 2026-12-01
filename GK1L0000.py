@@ -264,25 +264,28 @@ def GK_menu01():
                 GK1S0040.insertLog(user_id,"W021","")
                 return render_template('GK_WX_gaikyoIN.html', err="") 
         elif shorikbn == "student_cntl":
-            cntl_kbn = request.form['cntl_kbn1']
-            gakuseiCHK = GK1S0042.get_gakuseiInfo02()
-            session[f"{user_id}_wk81gakuseiName"] = gakuseiCHK
-            if cntl_kbn == "1":
-                #機能：会話履歴照会
-                GK1S0040.insertLog(user_id,"F001","")
-                session[f"{user_id}_wk81shoriKbn"] = 1
-                return render_template('GK_db081.html', gakuseiCHK=gakuseiCHK, err1="")
-            elif cntl_kbn == "2":
-                #機能：会話履歴更新
-                GK1S0040.insertLog(user_id,"F011","")
-                session[f"{user_id}_wk81shoriKbn"] = 2
-                return render_template('GK_db081.html', gakuseiCHK=gakuseiCHK, err1="")
-            elif cntl_kbn == "3":
-                #機能：学習状況照会
-                GK1S0040.insertLog(user_id, "F021", "")
-                info = GK1S0042.get_gakushu()
-                session[f"{user_id}_wk82info"] = info
-                return render_template('GK_gakushu.html', info=info)
+            if user_id == "99A0102":
+                pass
+            else:
+                cntl_kbn = request.form['cntl_kbn1']
+                gakuseiCHK = GK1S0042.get_gakuseiInfo02()
+                session[f"{user_id}_wk81gakuseiName"] = gakuseiCHK
+                if cntl_kbn == "1":
+                    #機能：会話履歴照会
+                    GK1S0040.insertLog(user_id,"F001","")
+                    session[f"{user_id}_wk81shoriKbn"] = 1
+                    return render_template('GK_db081.html', gakuseiCHK=gakuseiCHK, err1="")
+                elif cntl_kbn == "2":
+                    #機能：会話履歴更新
+                    GK1S0040.insertLog(user_id,"F011","")
+                    session[f"{user_id}_wk81shoriKbn"] = 2
+                    return render_template('GK_db081.html', gakuseiCHK=gakuseiCHK, err1="")
+                elif cntl_kbn == "3":
+                    #機能：学習状況照会
+                    GK1S0040.insertLog(user_id, "F021", "")
+                    info = GK1S0042.get_gakushu()
+                    session[f"{user_id}_wk82info"] = info
+                    return render_template('GK_gakushu.html', info=info)
         elif shorikbn == "test_cntl":
             cntl_kbn = request.form['cntl_kbn2']
             if cntl_kbn == "1":
@@ -331,6 +334,7 @@ def GK_menu01():
             session[f"{user_id}_wkSimList"] = simList
             session[f"{user_id}_wkSimKbn"] = simKbn
             session.pop(f"{user_id}_wkSimResult", None)
+            session.pop(f"{user_id}_wkSimErr", None)
             return redirect(url_for('GK_nyusho_sim01'))
         elif shorikbn == "password":
             cntl_kbn = request.form['cntl_kbnP']
@@ -1509,7 +1513,8 @@ def GK_nyusho_sim01():
         if not sim_array:
             return render_template('GK_nyusho_sim01.html', list=simList,
                                    err="試算区分を選択してください。")
-        sim_result = GK1S0044.nyusho_sim(sim_array)
+        #戻り値は（試算結果, 遅延フラグ）。遅延フラグは画面表示用の13列と同じ並び
+        sim_result, err_flg = GK1S0044.nyusho_sim(sim_array)
         #本人の試算でＥＣＷ＝１の場合は結果画面へ進まず当画面へエラーを出力する
         if session.get(f'{user_id}_wkSimKbn') == "2":
             for ix1 in range(len(sim_result)):
@@ -1517,6 +1522,7 @@ def GK_nyusho_sim01():
                     return render_template('GK_nyusho_sim01.html', list=simList,
                                            err="試算不可")
         session[f'{user_id}_wkSimResult'] = sim_result
+        session[f'{user_id}_wkSimErr'] = err_flg
         return redirect(url_for('GK_nyusho_sim02'))
     return render_template('GK_nyusho_sim01.html', list=simList, err="")
 
@@ -1545,7 +1551,8 @@ def GK_nyusho_sim02():
         )
     return render_template('GK_nyusho_sim02.html',
                            titleList=GK1S0044.get_simTitle(),
-                           simList=GK1S0044.edit_simResult(sim_result), err="")
+                           simList=GK1S0044.edit_simResult(sim_result),
+                           errList=session.get(f'{user_id}_wkSimErr'), err="")
 
 # セッションの有効期限をリセット
 @app.before_request
@@ -1593,6 +1600,7 @@ def init07(user_id):
     session.pop(f"{user_id}_wkSimList", None)
     session.pop(f"{user_id}_wkSimKbn", None)
     session.pop(f"{user_id}_wkSimResult", None)
+    session.pop(f"{user_id}_wkSimErr", None)
     session.pop(f"{user_id}_wk51gakuseiID", None)
     session.pop(f"{user_id}_wk51gakuseiName", None)
     session.pop(f"{user_id}_wk51yoseiJokyo", None)

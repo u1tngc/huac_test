@@ -38,11 +38,12 @@
                     </thead>
                     <tbody>
                         {% for row in simList %}
+                        {% set rowIx = loop.index0 %}
                         <tr>
                             {% for ix in range(colIx|length) %}
                             {% if ix < 2 %} <th class="{{ colCl[ix] }}">{{ row[colIx[ix]] }}</th>
                                 {% else %}
-                                <td class="{{ colCl[ix] }}">{% if row[colIx[ix]] or row[colIx[ix]] == 0
+                                <td class="{{ colCl[ix] }}{% if errList and errList[rowIx][colIx[ix]] == 2 %} chk-late{% elif errList and errList[rowIx][colIx[ix]] == 1 %} chk-now{% endif %}">{% if row[colIx[ix]] or row[colIx[ix]] == 0
                                     %}{{ row[colIx[ix]] }}{% else %}－{% endif %}</td>
                                 {% endif %}
                                 {% endfor %}
@@ -54,6 +55,8 @@
 
             <p class="ecw-note">
                 ＥＣＷ　０：正常　１：試算不可（ソロ発数が要件到達済み）　２：ソロ発数０のため、次合宿で２日目に初ソロに出た想定として試算
+                <br>
+                ＣＨＫ予定月の文字色　<span class="chk-now">橙：予定月が今月</span>　<span class="chk-late">赤：予定月を過ぎて未完了</span>
             </p>
 
             <form method="post" action="/GK_nyusho_sim02">
