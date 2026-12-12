@@ -15,5 +15,5 @@ bcrypt==5.0.0
 pypdf==3.17.0
 reportlab==4.0.4
 python-dateutil==2.9.0.post0
-discord.py==2.3.2
+discord==2.3.2
 
