@@ -17,6 +17,7 @@ import GK0S081D
 import GK0S082D
 import GK0S099D
 import PK0S0002
+import PK0S0003
 
 def get_gakuseiInfo02():
     ret_array = GK0S001D.get_gakuseiInfo02()
@@ -125,6 +126,8 @@ def insert_Kaiwa(gakuseiID, userID, koshinKbn, kanriKbn, kanriNo, naiyo):
         title = "【通知】会話履歴の更新"
         mail = get_mailBody(gakuseiID, kanriKbn, kanriNo)
         ret = PK0S0002.send_mail(gmail_info,to,cc,title,mail)
+        msg_data = ["1", title, mail]
+        ret = PK0S0003.send_msg(msg_data, "", [], os.getenv("DISCORD_WEBHOOK_URL_GAKKA"), None)
         if not ret:
             # 登録自体は完了しているため、通知失敗はログ出力のみとする
             print("会話履歴更新の通知メール送信に失敗しました。")
