@@ -12,6 +12,7 @@ import GK0S0B1D
 import GK0S0B2D
 import GK0S0B3D
 import GK0S041D
+import GK0S001D
 
 #ソロ要件の発数
 SOLO_YOKEN = 28
@@ -32,7 +33,10 @@ ECW_SOLO0 = 2
 
 
 def get_stuList():
-    ret_array = GK0S0B1D.get_stuList()
+    temp_array1 = GK0S0B1D.get_stuList()
+    temp_array2 = GK0S001D.get_renkyosei()
+    gakuseki_set = {row[0] for row in temp_array2}
+    ret_array = [row for row in temp_array1 if row[0] in gakuseki_set]
     return ret_array
 
 def nyusho_sim(sim_array):
