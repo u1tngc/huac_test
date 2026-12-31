@@ -34,11 +34,12 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(minutes=10)  # セッショ
 def GK_login():
     if request.method == 'POST':
         now = datetime.now(ZoneInfo("Asia/Tokyo"))
-        if now.hour == 0 and now.minute < 30:
-            flash("午前0時から午前0時30分まではメンテナンス時間です。")
-            return redirect(url_for('GK_login'))
-        in_password = request.form['password']
         in_user = request.form['user']
+        in_password = request.form['password']
+        if now.hour == 0 and now.minute < 30:
+            if in_user != "16A3184":
+                flash("午前0時から午前0時30分まではメンテナンス時間です。")
+                return redirect(url_for('GK_login'))
         login_ret, info = GK1S0040.login_check(in_user, in_password)
         # if in_user not in ["16A3184"]:
         #     if now.hour in [10,11]:
