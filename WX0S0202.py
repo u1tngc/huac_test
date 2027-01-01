@@ -1,5 +1,6 @@
 #PGM-ID:WX0S0202
 #PGM-NAME:[P]WX共通TAF
+#更新日:
 
 import PK0S0100
 import WX0S0204

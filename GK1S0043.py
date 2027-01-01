@@ -1,5 +1,5 @@
 #PGM-ID:GK1S0043
-#PGM-NAME:GK小テスト管理サブ
+#PGM-NAME:GK小テスト管理メイン
 #最終更新日:2026/09/02
 
 import GK0S091D

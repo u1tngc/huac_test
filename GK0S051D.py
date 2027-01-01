@@ -20,19 +20,6 @@ DB_CONFIG = {
     "target_session_attrs": "read-write"
 }
 
-# DB_CONFIG = {
-#     "dbname": "huac_gakka", 
-#     "user": "taniguchi_tanglin_ic", 
-#     "password": "N6eEqr20vmfNV-_McGwfkA", 
-#     "host": "huac-tngc-6767.jxf.gcp-asia-southeast1.cockroachlabs.cloud", 
-#     "port": 26257,
-#     "sslmode": "require",
-#     "sslcert": "",
-#     "sslkey": "",
-#     "sslrootcert": "",
-#     "target_session_attrs": "read-write"
-# }
-
 def get_yoseiJokyo(id):
     try:
         conn = psycopg2.connect(**DB_CONFIG)  
@@ -49,7 +36,8 @@ def get_yoseiJokyo(id):
     except Exception as e:
         print(f'エラー内容：{e}')
         return ""
-    
+
+
 def get_yoseiJokyoSum(id):
     try:
         conn = psycopg2.connect(**DB_CONFIG)  
@@ -108,7 +96,8 @@ def get_yoseiSumAll():
     except Exception as e:
         print(f'エラー内容：{e}')
         return ""
-    
+
+
 def get_yoseiAllData():
     """全学生の養成状況データを取得"""
     try:
@@ -170,6 +159,7 @@ def get_yoseiAllData():
         print(f'エラー内容:{e}')
         return None
 
+
 def get_yoseiDate(id,code):
     try:
         conn = psycopg2.connect(**DB_CONFIG)  
@@ -186,6 +176,7 @@ def get_yoseiDate(id,code):
     except Exception as e:
         print(f'エラー内容：{e}')
         return []
+
 
 def update_yoseiJokyo(yoseiKamoku,id,yoseidate):
     try:
@@ -206,6 +197,7 @@ def update_yoseiJokyo(yoseiKamoku,id,yoseidate):
     except Exception as e:
         print(f'エラー内容：{e}')
         return "養成状況の更新に失敗しました。"
+    
     
 def get_yoreiRate(yoseiKamoku, id):
     try:

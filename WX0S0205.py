@@ -1,6 +1,6 @@
 #PGM-ID:WX0S0205
 #PGM-NAME:[P]WX欧式METAR
-#最終更新日:2026/02/01
+#最終更新日:2026/09/06
 
 import re
 
@@ -468,7 +468,8 @@ def get_rmk(metarInfo, metarRet, metarEng, warning_flg, ix1):
             try:
                 dummy = int(metarInfo[ix1][0:1])
                 dummy = int(metarInfo[ix1][3:6])
-                cloud_flg = 1
+                if metarInfo[ix1][0:3] != "SLP":
+                    cloud_flg = 1
             except ValueError:
                 cloud_flg = 0
             if cloud_flg == 0:
@@ -562,7 +563,6 @@ def get_rmk(metarInfo, metarRet, metarEng, warning_flg, ix1):
                     warning_flg.append(0)
                 else:
                     if re.search(".",metarInfo[ix1]) and len(metarInfo[ix1]) != 5:
-                        print(metarInfo[ix1])
                         dummy_inHg1, dummy_inHg2 = metarInfo[ix1][1:].split(".")
                         dummy_inHg = dummy_inHg1 + dummy_inHg2
                         rmk_inHg = round((int(dummy_inHg) / 100), 2)

@@ -8,7 +8,6 @@ import os
 
 import GK0S071D
 
-
 # Discord Webhook URL
 WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL")
 

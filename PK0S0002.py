@@ -1,6 +1,6 @@
-#PGM-ID:GK1S0105
-#PGM-NAME:GK養成計画進捗チェック
-#最終更新日:2026/02/08
+#PGM-ID:PK0S0002
+#PGM-NAME:[P]メール送信
+#最終更新日:2026/08/30
 
 import smtplib
 from email.mime.text import MIMEText

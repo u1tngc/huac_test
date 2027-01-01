@@ -1,5 +1,6 @@
 #PGM-ID:WX0S0201
 #PGM-NAME:[P]WX横田METAR
+#最終更新日:2026/09/06
 
 import PK0S0100
 import WX0S0203
@@ -421,15 +422,7 @@ def readMetar(metar):
                     metarRet.append(kansoku)
                     metarEng.append(metarInfo[ix1])
                     warning_flg.append(0)
-            #雲
-                elif metarInfo[ix1][0:3] in rmk_cloud_array:
-                    rmk_c_f = rmk_cloud_array[metarInfo[ix1][0:3]]
-                    rmk_c_t = rmk_cloud_array[metarInfo[ix1 + 2][0:3]]
-                    metarRet.append(f"雲    量：{rmk_c_f}から{rmk_c_t}へ変動")
-                    metarEng.append(f"{metarInfo[ix1]} {metarInfo[ix1 + 1]} {metarInfo[ix1 + 2]}")
-                    warning_flg.append(0) 
-                    ix1 = ix1 + 2  
-                
+
             #海面気圧
                 elif metarInfo[ix1][0:3] == 'SLP':
                     if metarInfo[ix1] == 'SLPNO':
@@ -453,6 +446,15 @@ def readMetar(metar):
                     metarEng.append(metarInfo[ix1])
                     warning_flg.append(0)
 
+            #雲
+                elif metarInfo[ix1][0:3] in rmk_cloud_array:
+                    rmk_c_f = rmk_cloud_array[metarInfo[ix1][0:3]]
+                    rmk_c_t = rmk_cloud_array[metarInfo[ix1 + 2][0:3]]
+                    metarRet.append(f"雲    量：{rmk_c_f}から{rmk_c_t}へ変動")
+                    metarEng.append(f"{metarInfo[ix1]} {metarInfo[ix1 + 1]} {metarInfo[ix1 + 2]}")
+                    warning_flg.append(0) 
+                    ix1 = ix1 + 2  
+                
             #T気温露点
                 elif metarInfo[ix1][0:1] == 'T' and len(metarInfo[ix1]) == 9:
                     if metarInfo[ix1][1:2] == '1':

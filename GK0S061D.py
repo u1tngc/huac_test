@@ -19,19 +19,6 @@ DB_CONFIG = {
     "target_session_attrs": "read-write"
 }
 
-# DB_CONFIG = {
-#     "dbname": "huac_gakka", 
-#     "user": "taniguchi_tanglin_ic", 
-#     "password": "N6eEqr20vmfNV-_McGwfkA", 
-#     "host": "huac-tngc-6767.jxf.gcp-asia-southeast1.cockroachlabs.cloud", 
-#     "port": 26257,
-#     "sslmode": "require",
-#     "sslcert": "",
-#     "sslkey": "",
-#     "sslrootcert": "",
-#     "target_session_attrs": "read-write"
-# }
-
 
 def get_keikaku_all():
     """養成計画管理セグの全データを取得"""
@@ -185,6 +172,7 @@ def get_gantt_base_data():
     except Exception as e:
         print(f'エラー内容：{e}')
         return []
+
 
 def get_teamList():
     try:

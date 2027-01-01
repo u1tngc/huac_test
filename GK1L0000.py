@@ -1,6 +1,6 @@
 #PGM-ID:GK1L0000
 #PGM-NAME:GK自家用オンラインメイン
-#最終更新日:2026/10/25
+#最終更新日:2027/01/02
 
 import csv
 from datetime import timedelta
@@ -8,6 +8,8 @@ from datetime import datetime
 from flask import (Flask, render_template, request, redirect, url_for, session, flash, Response, send_file, after_this_request, send_from_directory)
 import io
 import os
+import re
+import tempfile
 from zoneinfo import ZoneInfo
 import zipfile
 
@@ -20,7 +22,7 @@ import GK1S0044
 import GK1S0051
 import GK1S0201
 
-import WL1M0000
+import WX0S0000
 import WL1M0200
 import WL1M0100
 
@@ -1205,31 +1207,43 @@ def GK_WX_MetarTaf():
 # WX資料取得
 @app.route('/GK_WX_wx',methods=['GET', 'POST'])
 def GK_WX_wx():
-    html_path = ""
-    ret_path = ""
     if not session.get('logged_in'):
         return redirect(url_for('GK_login'))
-    if request.method == 'POST':
-        location = request.form['airport']
-        shorikbn = request.form['purpose']
-        fileNames, err_msg = WL1M0000.kyotsu_shori(shorikbn ,location[0:4])
-        #fileNames, err_msg,html_name = WX1M0000.kyotsu_shori(shorikbn ,location[0:4])
-        if shorikbn == "1":
-            return send_file(f"{fileNames[0]}", as_attachment=True, download_name=fileNames[0])
+    if request.method != 'POST':
+        return render_template('GK_WX_wx.html')
+
+    def error(msg):
+        return render_template('GK_WX_wx.html', err=msg, err_msg=msg)
+
+    location = request.form['airport'][0:4].upper()
+    if location and not re.fullmatch(r"[A-Z0-9]{4}", location):
+        return error("空港コードが正しくありません。")
+    if location == "RJTY":
+        location = ""  # RJTY は WX0S0000 が必ず取得するため、重複させない
+    # 画面の「1」は自家用（1ファイル）、それ以外は教育用（天気図と参考資料の2ファイル）
+    shoriKbn = 0 if request.form['purpose'] == "1" else 1
+
+    # リクエストごとの作業フォルダに作成し、内容をメモリに読み込んでから削除する
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as outdir:
+        try:
+            fileNames = WX0S0000.main(shoriKbn, outdir, 1, location, session.get('user_id'))
+        except Exception:
+            app.logger.exception("WX資料の作成に失敗しました")
+            return error("資料の作成に失敗しました。")
+        if not fileNames:
+            return error("23時から24時の間は資料を取得できません。")
+        buffer = io.BytesIO()
+        if shoriKbn == 0:
+            with open(fileNames[0], 'rb') as file:
+                buffer.write(file.read())
+            download_name = os.path.basename(fileNames[0])
         else:
-            zip_buffer = io.BytesIO()
-            with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zipf:
-                for ix1 in range(2):
-                    file_path = f"{fileNames[ix1]}"
-                    zipf.write(file_path, arcname=fileNames[ix1])
-            zip_buffer.seek(0)
-            if err_msg == "":
-                return send_file(zip_buffer, as_attachment=True, download_name='wx資料.zip')
-        if err_msg == "":
-            return render_template('GK_WX_wx.html',err_msg=err_msg)
-        #else:
-        #    return render_template('天気概況.html')
-    return render_template('GK_WX_wx.html')
+            with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as zipf:
+                for file_path in fileNames:
+                    zipf.write(file_path, arcname=os.path.basename(file_path))
+            download_name = 'wx資料.zip'
+    buffer.seek(0)
+    return send_file(buffer, as_attachment=True, download_name=download_name)
 
 # WX概況取得（入力画面）
 @app.route('/GK_WX_gaikyoIN', methods=['GET', 'POST'])
